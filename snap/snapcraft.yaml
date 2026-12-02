@@ -36,8 +36,11 @@ apps:
       - network
       - network-bind
       - removable-media
+      - opengl
+
     environment:
       PATH: $SNAP/bin:$SNAP/usr/bin:$PATH
+      LIBVA_DRIVERS_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/dri
 
 parts:
   concat:
@@ -105,6 +108,14 @@ parts:
       - libasound2-plugins
       - libxkbcommon-x11-0
       - zenity
+      - libva2
+      - libva-drm2
+      - libva-x11-2
+      - libdrm2
+      - to amd64:
+          - libvpl2
+          - libmfx-gen1.2
+          - intel-media-va-driver-non-free
     override-pull: |
       craftctl default
       patch -p1 < "$CRAFT_PROJECT_DIR/snap/patches/0001-snap-integration.patch"
@@ -129,8 +140,10 @@ parts:
           exit 1
         fi
         mkdir -p "$CRAFT_PART_INSTALL/opt/concat/lib"
-        cp -a "$whisper_out"/lib*/libwhisper.so* "$whisper_out"/lib*/libggml*.so* \
-          "$whisper_out"/bin/libggml-cpu-*.so "$CRAFT_PART_INSTALL/opt/concat/lib/"
+        cp -a "$whisper_out"/lib*/libwhisper.so* \
+          "$whisper_out"/lib*/libggml*.so* \
+          "$whisper_out"/bin/libggml-cpu-*.so \
+          "$CRAFT_PART_INSTALL/opt/concat/lib/"
         for module in x64 sandybridge haswell; do
           if [ ! -f "$CRAFT_PART_INSTALL/opt/concat/lib/libggml-cpu-$module.so" ]; then
             echo "Missing whisper CPU module: libggml-cpu-$module.so" >&2
@@ -197,7 +210,9 @@ parts:
     override-build: |
       craftctl default
       mkdir -p "$CRAFT_PART_INSTALL/usr/share/doc/concat/skia"
-      tar -xOf skia-binaries-*.tar.gz skia-binaries/LICENSE_SKIA > "$CRAFT_PART_INSTALL/usr/share/doc/concat/skia/LICENSE"
+      tar -xOf skia-binaries-*.tar.gz \
+        skia-binaries/LICENSE_SKIA \
+        > "$CRAFT_PART_INSTALL/usr/share/doc/concat/skia/LICENSE"
     organize:
       skia-binaries-*.tar.gz: build-deps/skia/skia-binaries.tar.gz
     stage:
