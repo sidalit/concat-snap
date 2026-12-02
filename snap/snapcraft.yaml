@@ -80,6 +80,7 @@ parts:
     build-packages:
       - build-essential
       - cmake
+      - curl
       - pkg-config
       - libclang-dev
       - libssl-dev
@@ -121,6 +122,11 @@ parts:
       patch -p1 < "$CRAFT_PROJECT_DIR/snap/patches/0001-snap-integration.patch"
     override-build: |
       cd "$CRAFT_PART_BUILD_WORK"
+      # The skia-binaries part only matches skia-bindings 0.153.3.
+      skia=$(sed -n '/^name = "skia-bindings"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)
+      if [ "$skia" != 0.153.3 ]; then
+        unset SKIA_BINARIES_URL
+      fi
       cargo build --locked --profile app -p concat
 
       cd "$CARGO_TARGET_DIR/$CARGO_BUILD_TARGET/app"
