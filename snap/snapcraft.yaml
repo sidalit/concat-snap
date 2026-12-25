@@ -7,8 +7,20 @@ summary: Native video editor with local AI tools and automation
 description: |
   Concat is a native video editor with timeline editing, effects, transitions,
   titles, captions and media export. Generate speech, transcribe audio and
-  remove backgrounds locally, or connect automation tools through its API
-  and MCP support.
+  remove backgrounds locally, or connect automation tools through its API and
+  MCP support.
+
+  **Getting started**
+
+  Open Concat from your application menu. AI models are downloaded when you
+  first need them.
+
+  **Access**
+
+  Concat can open files in your home directory. To record voiceovers with your
+  microphone, run:
+
+     sudo snap connect concat:audio-record
 license: AGPL-3.0-or-later
 grade: stable
 confinement: strict
